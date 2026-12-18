@@ -1,0 +1,10 @@
+HEX:
+
+#ffffff
+#f2f4f7
+#d6dbe3
+#9aa3b2
+#2e3440
+
+Estado de ánimo:
+clara, aireada, productiva

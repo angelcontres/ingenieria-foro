@@ -8,79 +8,369 @@
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div>
-      <h1>TecniRuta Servicios S.A.S.</h1>
-      <p class="subtitle">Prueba de Concepto: Arquitectura Local-First y Offline-First</p>
+  <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+
+  <div class="app-shell">
+    <!-- Sidebar de navegación (visible en escritorio) -->
+    <aside class="sidebar" aria-label="Barra lateral de navegación y dispositivos">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">TR</div>
+        <div>
+          <span class="brand-name">TecniRuta</span>
+          <span class="brand-sub">Servicios S.A.S.</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Secciones principales">
+        <a href="#sec-resumen" class="nav-link is-active" data-nav="resumen" aria-current="page">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Resumen</span>
+        </a>
+        <a href="#sec-ordenes" class="nav-link" data-nav="ordenes">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+          <span>Órdenes</span>
+          <span id="navOrdersCount" class="nav-pill">0</span>
+        </a>
+        <a href="#sec-nueva" class="nav-link" data-nav="nueva">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+          <span>Nueva Orden</span>
+        </a>
+        <a href="#conflictsSection" id="navConflictsLink" class="nav-link nav-link-warning hidden" data-nav="conflictos">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>Conflictos</span>
+          <span id="navConflictsCount" class="nav-pill nav-pill-warning">0</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-section">
+        <p class="sidebar-label">Multi-Tablet (Pestañas)</p>
+        <p class="sidebar-hint">Abre múltiples dispositivos en paralelo para probar concurrencia:</p>
+        <div class="tablet-links">
+          <a href="?device=tablet-01" target="_blank" rel="noopener" class="tablet-chip">tablet-01 ↗</a>
+          <a href="?device=tablet-02" target="_blank" rel="noopener" class="tablet-chip">tablet-02 ↗</a>
+          <a href="?device=tablet-03" target="_blank" rel="noopener" class="tablet-chip">tablet-03 ↗</a>
+        </div>
+        <button id="openCustomTabletBtn" type="button" class="btn btn-secondary btn-sm btn-block">
+          + Abrir otra tablet
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <span id="storageBadge" class="storage-meta">Almacenamiento: --</span>
+      </div>
+    </aside>
+
+    <!-- Columna principal -->
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h1>Panel de Campo</h1>
+          <p class="subtitle">Arquitectura Local-First · Dispositivo activo: <strong id="deviceLabel">tablet-01</strong></p>
+        </div>
+
+        <div class="topbar-status" role="status" aria-live="polite" aria-label="Estado de conectividad y sincronización">
+          <span id="netBadge" class="badge badge-online">
+            <span class="dot" aria-hidden="true"></span>
+            <span id="netBadgeText">ONLINE</span>
+          </span>
+          <span id="queueBadge" class="badge badge-queue">Cola: 0 pendientes</span>
+          <button id="syncBtn" type="button" class="btn btn-primary">Sincronizar ahora</button>
+        </div>
+      </header>
+
+      <main id="main-content" class="container" tabindex="-1">
+        <!-- KPIs de Resumen -->
+        <section id="sec-resumen" class="kpi-grid" aria-label="Resumen operativo">
+          <article class="kpi-card">
+            <span class="kpi-label">Total Órdenes</span>
+            <strong id="kpiTotal" class="kpi-value">0</strong>
+            <span class="kpi-sub">En IndexedDB local</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">En Progreso / Pendientes</span>
+            <strong id="kpiActive" class="kpi-value">0</strong>
+            <span class="kpi-sub">Trabajo de campo activo</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Completadas</span>
+            <strong id="kpiDone" class="kpi-value">0</strong>
+            <span class="kpi-sub">Listas para cierre</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Cola Outbox</span>
+            <strong id="kpiOutbox" class="kpi-value">0</strong>
+            <span class="kpi-sub">Pendientes de sync</span>
+          </article>
+        </section>
+
+        <!-- Controles de Simulación -->
+        <section id="sec-controles" class="card controls-card" aria-labelledby="controls-heading">
+          <div class="card-header-inline">
+            <div>
+              <h2 id="controls-heading">Simulación de Red y Dispositivo</h2>
+              <p class="hint">Cambia el dispositivo activo, la estrategia del servidor o simula fallos de red rural.</p>
+            </div>
+            <div class="actions-group">
+              <button id="exportBtn" type="button" class="btn btn-secondary">Exportar JSON</button>
+              <button id="resetBtn" type="button" class="btn btn-danger">Reiniciar BD</button>
+            </div>
+          </div>
+
+          <div class="controls-grid">
+            <div class="control-group">
+              <label for="deviceSelect">Dispositivo simulado</label>
+              <select id="deviceSelect">
+                <option value="tablet-01">tablet-01 (Técnico A)</option>
+                <option value="tablet-02">tablet-02 (Técnico B)</option>
+                <option value="tablet-03">tablet-03 (Técnico C)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="modeSelect">Estrategia de conflictos</label>
+              <select id="modeSelect">
+                <option value="lww">LWW (Decisión inicial)</option>
+                <option value="optimistic">Optimistic Locking / 409 (Reconsiderada)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="failRateRange">Inestabilidad de red (503): <strong id="failRateLabel">0%</strong></label>
+              <input id="failRateRange" type="range" min="0" max="100" step="25" value="0" />
+            </div>
+
+            <div class="control-group control-toggle">
+              <label class="toggle-label" for="offlineToggle">
+                <input type="checkbox" id="offlineToggle" />
+                <span>Simular Modo Offline</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- Sección de Conflictos 409 (visible cuando existen conflictos) -->
+        <section id="conflictsSection" class="card conflicts-card hidden" aria-labelledby="conflicts-heading" aria-live="assertive">
+          <div class="card-header-inline">
+            <div>
+              <h2 id="conflicts-heading">Conflictos detectados (HTTP 409)</h2>
+              <p class="hint">Dos técnicos modificaron la misma orden offline. Selecciona campo por campo qué versión conservar:</p>
+            </div>
+          </div>
+          <div id="conflictsList"></div>
+        </section>
+
+        <!-- Layout principal de trabajo: Órdenes + Nueva Orden (todo visible en escritorio) -->
+        <div class="workspace-grid">
+          <section id="sec-ordenes" class="card" aria-labelledby="orders-heading">
+            <div class="card-header-inline">
+              <div>
+                <h2 id="orders-heading">Órdenes de Servicio</h2>
+                <p class="hint">Edita cualquier orden offline; los cambios se encolan en tu Outbox local.</p>
+              </div>
+            </div>
+
+            <div class="filters-bar" role="search" aria-label="Buscar y filtrar órdenes">
+              <div class="filter-search">
+                <label for="searchInput" class="sr-only">Buscar órdenes por ID, cliente, equipo o diagnóstico</label>
+                <input
+                  type="search"
+                  id="searchInput"
+                  placeholder="Buscar por ID, cliente, equipo o diagnóstico..."
+                  autocomplete="off"
+                />
+              </div>
+              <div class="filter-status">
+                <label for="statusFilter" class="sr-only">Filtrar por estado</label>
+                <select id="statusFilter">
+                  <option value="all">Todos los estados</option>
+                  <option value="pendiente">Pendiente</option>
+                  <option value="en_progreso">En progreso</option>
+                  <option value="completada">Completada</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="ordersList" class="orders-grid" aria-live="polite"></div>
+          </section>
+
+          <section id="sec-nueva" class="card new-order-card" aria-labelledby="new-order-heading">
+            <h2 id="new-order-heading">Nueva Orden de Servicio</h2>
+            <p class="hint">Se guarda inmediatamente en IndexedDB, incluso sin conexión.</p>
+
+            <form id="orderForm" class="form-stack" novalidate>
+              <div class="form-field">
+                <label for="clientInput">Cliente <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="clientInput" placeholder="Ej. Finca La Palma" required aria-required="true" />
+              </div>
+
+              <div class="form-field">
+                <label for="equipmentInput">Equipo <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="equipmentInput" placeholder="Ej. Motobomba 5HP" required aria-required="true" />
+              </div>
+
+              <div class="form-field">
+                <label for="diagnosisInput">Diagnóstico inicial</label>
+                <textarea id="diagnosisInput" rows="3" placeholder="Describe el estado o falla del equipo"></textarea>
+              </div>
+
+              <div class="form-field">
+                <label for="partsInput">Repuestos requeridos</label>
+                <input type="text" id="partsInput" placeholder="Ej. Filtro de aceite, empaque" />
+              </div>
+
+              <div class="form-field">
+                <label for="notesInput">Notas de campo</label>
+                <input type="text" id="notesInput" placeholder="Ej. Acceso por vía rural" />
+              </div>
+
+              <p id="formError" class="form-error hidden" role="alert"></p>
+
+              <button type="submit" class="btn btn-primary btn-block">Guardar localmente</button>
+            </form>
+          </section>
+        </div>
+      </main>
     </div>
-    <div class="status-badges">
-      <span id="netBadge" class="badge badge-online">ONLINE</span>
-      <span id="queueBadge" class="badge badge-queue">Cola: 0 pendientes</span>
-      <span id="storageBadge" class="badge badge-storage">Almacenamiento: --</span>
+  </div>
+
+  <!-- Navegación inferior fija SOLO para móviles -->
+  <nav class="mobile-nav" aria-label="Navegación rápida móvil">
+    <a href="#sec-ordenes" class="mobile-nav-item is-active" data-nav="ordenes">Órdenes</a>
+    <a href="#sec-nueva" class="mobile-nav-item" data-nav="nueva">Nueva</a>
+    <a href="#sec-controles" class="mobile-nav-item" data-nav="controles">Red/Device</a>
+    <button type="button" id="mobileOutboxBtn" class="mobile-nav-item">Outbox (<span id="mobileOutboxCount">0</span>)</button>
+  </nav>
+
+  <!-- Pestaña flotante accesible para Cola Outbox y Bitácora -->
+  <button
+    id="floatingOutboxBtn"
+    type="button"
+    class="floating-drawer-trigger"
+    aria-haspopup="dialog"
+    aria-expanded="false"
+    aria-controls="outboxDrawer"
+  >
+    <span class="floating-dot" aria-hidden="true"></span>
+    <span>Outbox (<strong id="floatingOutboxCount">0</strong>) · Bitácora</span>
+  </button>
+
+  <!-- Drawer lateral accesible (Outbox + Bitácora) -->
+  <dialog id="outboxDrawer" class="drawer-dialog" aria-labelledby="drawerTitle">
+    <div class="drawer-content">
+      <div class="drawer-header">
+        <div>
+          <h2 id="drawerTitle">Inspector de Sincronización</h2>
+          <p class="hint">Cola Outbox local y bitácora de eventos en tiempo real.</p>
+        </div>
+        <button type="button" id="closeDrawerBtn" class="btn-icon" aria-label="Cerrar inspector">✕</button>
+      </div>
+
+      <div class="drawer-tabs" role="tablist" aria-label="Vistas del inspector">
+        <button id="drawerTabOutbox" type="button" class="drawer-tab is-active" role="tab" aria-selected="true" aria-controls="drawerPanelOutbox">
+          Cola Outbox (<span id="drawerOutboxCount">0</span>)
+        </button>
+        <button id="drawerTabLog" type="button" class="drawer-tab" role="tab" aria-selected="false" aria-controls="drawerPanelLog">
+          Bitácora
+        </button>
+      </div>
+
+      <div id="drawerPanelOutbox" class="drawer-panel" role="tabpanel" aria-labelledby="drawerTabOutbox">
+        <div class="drawer-actions">
+          <button id="drawerSyncBtn" type="button" class="btn btn-primary btn-sm">Sincronizar cola ahora</button>
+        </div>
+        <div id="outboxList" class="outbox-list" aria-live="polite"></div>
+      </div>
+
+      <div id="drawerPanelLog" class="drawer-panel hidden" role="tabpanel" aria-labelledby="drawerTabLog" hidden>
+        <div class="drawer-actions">
+          <button id="clearLogBtn" type="button" class="btn btn-secondary btn-sm">Limpiar bitácora</button>
+        </div>
+        <div id="logBox" class="log-box" role="log" aria-live="polite" aria-label="Bitácora de eventos"></div>
+      </div>
     </div>
-  </header>
+  </dialog>
 
-  <main class="container">
-    <section class="card controls-card">
-      <div class="control-group">
-        <label for="deviceSelect">Dispositivo simulado:</label>
-        <select id="deviceSelect">
-          <option value="tablet-01">tablet-01 (Técnico A)</option>
-          <option value="tablet-02">tablet-02 (Técnico B)</option>
-        </select>
+  <!-- Slide-over accesible para editar orden (reemplaza prompt()) -->
+  <dialog id="editDialog" class="drawer-dialog" aria-labelledby="editDialogTitle">
+    <form id="editForm" method="dialog" class="drawer-content">
+      <div class="drawer-header">
+        <div>
+          <h2 id="editDialogTitle">Editar orden</h2>
+          <p id="editDialogSubtitle" class="hint"></p>
+        </div>
+        <button type="button" id="closeEditDialogBtn" class="btn-icon" aria-label="Cerrar editor">✕</button>
       </div>
 
-      <div class="control-group">
-        <label for="modeSelect">Estrategia de conflictos:</label>
-        <select id="modeSelect">
-          <option value="lww">LWW (Decisión inicial)</option>
-          <option value="optimistic">Optimistic Locking / 409 (Reconsiderada)</option>
-        </select>
+      <div class="form-stack">
+        <div class="form-field">
+          <label for="editStatusInput">Estado de la orden</label>
+          <select id="editStatusInput">
+            <option value="pendiente">Pendiente</option>
+            <option value="en_progreso">En progreso</option>
+            <option value="completada">Completada</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="editDiagnosisInput">Diagnóstico</label>
+          <textarea id="editDiagnosisInput" rows="4"></textarea>
+        </div>
+
+        <div class="form-field">
+          <label for="editPartsInput">Repuestos requeridos</label>
+          <input type="text" id="editPartsInput" />
+        </div>
+
+        <div class="form-field">
+          <label for="editNotesInput">Notas de campo</label>
+          <input type="text" id="editNotesInput" />
+        </div>
       </div>
 
-      <div class="control-group">
-        <label class="toggle-label">
-          <input type="checkbox" id="offlineToggle" />
-          <span>Simular Modo Offline</span>
-        </label>
+      <div class="drawer-footer">
+        <button type="button" id="cancelEditBtn" class="btn btn-secondary">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar localmente</button>
       </div>
+    </form>
+  </dialog>
 
-      <div class="actions-group">
-        <button id="syncBtn" class="btn btn-primary">Sincronizar ahora</button>
-        <button id="exportBtn" class="btn btn-secondary">Exportar respaldo JSON</button>
-        <button id="resetBtn" class="btn btn-danger">Reiniciar BD</button>
+  <!-- Modal accesible para abrir una N-ésima tablet -->
+  <dialog id="tabletDialog" class="modal-dialog" aria-labelledby="tabletDialogTitle">
+    <form id="tabletForm" method="dialog" class="modal-content">
+      <div class="drawer-header">
+        <h2 id="tabletDialogTitle">Abrir nueva tablet</h2>
+        <button type="button" id="closeTabletDialogBtn" class="btn-icon" aria-label="Cerrar diálogo">✕</button>
       </div>
-    </section>
+      <p class="hint">Ingresa un identificador para simular otro técnico en una nueva pestaña (ej. <code>tablet-04</code>).</p>
+      <div class="form-field">
+        <label for="customTabletInput">ID del dispositivo</label>
+        <input type="text" id="customTabletInput" value="tablet-04" required pattern="[a-zA-Z0-9_-]+" />
+      </div>
+      <div class="drawer-footer">
+        <button type="button" id="cancelTabletBtn" class="btn btn-secondary">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Abrir pestaña ↗</button>
+      </div>
+    </form>
+  </dialog>
 
-    <section id="conflictsSection" class="card conflicts-card hidden">
-      <h2>Conflictos detectados (HTTP 409)</h2>
-      <p class="hint">Dos técnicos modificaron la misma orden offline. Elige cómo resolver cada conflicto sin perder datos:</p>
-      <div id="conflictsList"></div>
-    </section>
-
-    <div class="grid-two">
-      <section class="card">
-        <h2>Nueva Orden de Servicio (Local-First)</h2>
-        <form id="orderForm" class="form-stack">
-          <input type="text" id="clientInput" placeholder="Cliente (ej. Finca La Palma)" required />
-          <input type="text" id="equipmentInput" placeholder="Equipo (ej. Motobomba 5HP)" required />
-          <textarea id="diagnosisInput" rows="2" placeholder="Diagnóstico inicial"></textarea>
-          <input type="text" id="partsInput" placeholder="Repuestos requeridos" />
-          <button type="submit" class="btn btn-primary">Guardar localmente</button>
-        </form>
-      </section>
-
-      <section class="card">
-        <h2>Bitácora de Eventos</h2>
-        <div id="logBox" class="log-box"></div>
-      </section>
+  <!-- Modal accesible de confirmación para reiniciar BD -->
+  <dialog id="resetDialog" class="modal-dialog" aria-labelledby="resetDialogTitle" aria-describedby="resetDialogDesc">
+    <div class="modal-content">
+      <div class="drawer-header">
+        <h2 id="resetDialogTitle">Reiniciar base de datos</h2>
+        <button type="button" id="closeResetDialogBtn" class="btn-icon" aria-label="Cerrar diálogo">✕</button>
+      </div>
+      <p id="resetDialogDesc" class="hint">
+        Se borrarán las órdenes y la cola Outbox local de este dispositivo y se restaurarán los datos iniciales del servidor (si estás online).
+      </p>
+      <div class="drawer-footer">
+        <button type="button" id="cancelResetBtn" class="btn btn-secondary">Cancelar</button>
+        <button type="button" id="confirmResetBtn" class="btn btn-danger">Sí, reiniciar BD</button>
+      </div>
     </div>
+  </dialog>
 
-    <section class="card">
-      <h2>Órdenes en IndexedDB (<span id="deviceLabel">tablet-01</span>)</h2>
-      <div id="ordersList" class="orders-grid"></div>
-    </section>
-  </main>
+  <div id="toastRegion" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <script src="/app.js"></script>
 </body>

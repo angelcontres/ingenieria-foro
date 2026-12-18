@@ -1,12 +1,12 @@
 # Evidencias Experimentales — TecniRuta Local-First
 
-Fecha de ejecución: 2026-12-18T06:36:04.111Z
+Fecha de ejecución: 2026-12-18T15:53:19.015Z
 
 ## Experimento 1: Operación Offline y Sincronización en Lote
 - Operaciones encoladas offline: **12** (10 creaciones, 2 actualizaciones)
-- Tiempo de encolado local: **1.08 ms**
+- Tiempo de encolado local: **0.44 ms**
 - Estado HTTP de sincronización: **200**
-- Tiempo total de sincronización: **20.41 ms**
+- Tiempo total de sincronización: **8.45 ms**
 - Operaciones aplicadas en servidor: **12/12**
 - Órdenes totales en servidor: **13**
 - Pérdida de datos: **0%**
@@ -32,5 +32,5 @@ Fecha de ejecución: 2026-12-18T06:36:04.111Z
 - Reintentos ejecutados: **9**
 - Duplicados ignorados por idempotencia (`opId`): **20**
 - Órdenes finales en servidor: **203** (3 semilla + 200 nuevas = 0 duplicados)
-- Tiempo total de sincronización con fallos: **506.81 ms**
+- Tiempo total de sincronización con fallos: **250.79 ms**
 - Tamaño final de la base de datos JSON: **92.01 KB**
