@@ -9,8 +9,8 @@ flowchart LR
     SW["Service Worker (Cache App Shell)"] -.->|Sirve UI Offline| T1
     SW -.->|Sirve UI Offline| T2
 
-    IDB1 -->|POST /api/sync (al reconectar)| API["Servidor Node.js (poc/server.js)"]
-    IDB2 -->|POST /api/sync (al reconectar)| API
+    IDB1 -->|"POST /api/sync (al reconectar)"| API["Servidor Node.js (poc/server.js)"]
+    IDB2 -->|"POST /api/sync (al reconectar)"| API
     API -->|Persiste| DB["Base de Datos (db.json)"]
 ```
 
