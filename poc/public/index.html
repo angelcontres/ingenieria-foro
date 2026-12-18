@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TecniRuta — PoC Local-First / Offline-First</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>TecniRuta Servicios S.A.S.</h1>
+      <p class="subtitle">Prueba de Concepto: Arquitectura Local-First y Offline-First</p>
+    </div>
+    <div class="status-badges">
+      <span id="netBadge" class="badge badge-online">ONLINE</span>
+      <span id="queueBadge" class="badge badge-queue">Cola: 0 pendientes</span>
+      <span id="storageBadge" class="badge badge-storage">Almacenamiento: --</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card controls-card">
+      <div class="control-group">
+        <label for="deviceSelect">Dispositivo simulado:</label>
+        <select id="deviceSelect">
+          <option value="tablet-01">tablet-01 (Técnico A)</option>
+          <option value="tablet-02">tablet-02 (Técnico B)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="modeSelect">Estrategia de conflictos:</label>
+        <select id="modeSelect">
+          <option value="lww">LWW (Decisión inicial)</option>
+          <option value="optimistic">Optimistic Locking / 409 (Reconsiderada)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label class="toggle-label">
+          <input type="checkbox" id="offlineToggle" />
+          <span>Simular Modo Offline</span>
+        </label>
+      </div>
+
+      <div class="actions-group">
+        <button id="syncBtn" class="btn btn-primary">Sincronizar ahora</button>
+        <button id="exportBtn" class="btn btn-secondary">Exportar respaldo JSON</button>
+        <button id="resetBtn" class="btn btn-danger">Reiniciar BD</button>
+      </div>
+    </section>
+
+    <section id="conflictsSection" class="card conflicts-card hidden">
+      <h2>Conflictos detectados (HTTP 409)</h2>
+      <p class="hint">Dos técnicos modificaron la misma orden offline. Elige cómo resolver cada conflicto sin perder datos:</p>
+      <div id="conflictsList"></div>
+    </section>
+
+    <div class="grid-two">
+      <section class="card">
+        <h2>Nueva Orden de Servicio (Local-First)</h2>
+        <form id="orderForm" class="form-stack">
+          <input type="text" id="clientInput" placeholder="Cliente (ej. Finca La Palma)" required />
+          <input type="text" id="equipmentInput" placeholder="Equipo (ej. Motobomba 5HP)" required />
+          <textarea id="diagnosisInput" rows="2" placeholder="Diagnóstico inicial"></textarea>
+          <input type="text" id="partsInput" placeholder="Repuestos requeridos" />
+          <button type="submit" class="btn btn-primary">Guardar localmente</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Bitácora de Eventos</h2>
+        <div id="logBox" class="log-box"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Órdenes en IndexedDB (<span id="deviceLabel">tablet-01</span>)</h2>
+      <div id="ordersList" class="orders-grid"></div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

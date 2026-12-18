@@ -1,0 +1,9 @@
+{
+  "name": "TecniRuta Offline-First",
+  "short_name": "TecniRuta",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0ea5e9",
+  "description": "PoC Local-First y Offline-First para técnicos de mantenimiento en zonas rurales."
+}
