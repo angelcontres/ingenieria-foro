@@ -2,9 +2,9 @@ Asunto: Grupo XX — Aplicaciones Local-First y Offline-First
 
 Integrantes:
 
-- [Nombre y Apellido 1]
+- Paulo Rafael Orrala Arriaga
 - Carlos Fernando Patiño Garcia
-- [Nombre y Apellido 3]
+- Angel Alejandro Villón Panimboza
 
 1. Escenario empresarial:
    TecniRuta Servicios S.A.S. es una PyME de mantenimiento técnico en zonas rurales (motobombas, plantas eléctricas y cuartos fríos). Sus técnicos utilizan tabletas de gama media/baja en rutas donde el 70% del tiempo no hay conectividad estable. Necesitan consultar, crear y actualizar órdenes de servicio sin internet, sincronizando al recuperar señal, sin pagar licencias SaaS costosas ni perder información por cortes de red.
