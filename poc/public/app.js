@@ -392,112 +392,68 @@ function renderConflicts(conflicts) {
   conflictsSection.classList.remove('hidden');
   conflictsList.innerHTML = '';
 
-  const mergeFields = [
-    { key: 'status', label: 'Estado' },
-    { key: 'diagnosis', label: 'Diagnóstico' },
-    { key: 'parts', label: 'Repuestos' },
-    { key: 'notes', label: 'Notas' },
-  ];
-
-  activeConflicts.forEach((c, idx) => {
+  activeConflicts.forEach((c) => {
     const item = document.createElement('article');
     item.className = 'conflict-item';
 
-    const head = document.createElement('div');
-    head.className = 'conflict-head';
-    head.appendChild(
-      createTextEl('strong', '', `Orden ${c.orderId} · Base local v${c.baseVersion} vs Servidor v${c.serverVersion}`)
+    item.appendChild(
+      createTextEl('strong', '', `Orden ${c.orderId} (Base v${c.baseVersion} vs Servidor v${c.serverVersion})`)
     );
 
-    const quickBtns = document.createElement('div');
-    quickBtns.className = 'actions-group';
-    const allServerBtn = createTextEl('button', 'btn btn-secondary btn-sm', 'Elegir todo Servidor');
-    allServerBtn.type = 'button';
-    const allLocalBtn = createTextEl('button', 'btn btn-secondary btn-sm', 'Elegir todo Local');
-    allLocalBtn.type = 'button';
-    quickBtns.append(allServerBtn, allLocalBtn);
-    head.appendChild(quickBtns);
-    item.appendChild(head);
+    const diff = document.createElement('div');
+    diff.className = 'conflict-diff';
 
-    const mergeGrid = document.createElement('div');
-    mergeGrid.className = 'merge-grid';
+    const serverBox = document.createElement('div');
+    serverBox.className = 'conflict-version';
+    serverBox.appendChild(createTextEl('strong', '', `Versión Servidor (${c.serverOrder.updatedBy})`));
+    serverBox.appendChild(createTextEl('div', '', `Diagnóstico: ${c.serverOrder.diagnosis || '(vacío)'}`));
+    serverBox.appendChild(createTextEl('div', '', `Estado: ${STATUS_LABELS[c.serverOrder.status] || c.serverOrder.status}`));
+    if (c.serverOrder.parts) serverBox.appendChild(createTextEl('div', '', `Repuestos: ${c.serverOrder.parts}`));
 
-    mergeFields.forEach((field) => {
-      const serverVal = c.serverOrder[field.key] ?? '';
-      const localVal = c.clientPayload[field.key] ?? serverVal;
+    const localBox = document.createElement('div');
+    localBox.className = 'conflict-version';
+    localBox.appendChild(createTextEl('strong', '', `Tu Versión Local (${c.deviceId})`));
+    localBox.appendChild(createTextEl('div', '', `Diagnóstico: ${c.clientPayload.diagnosis ?? '(sin cambio)'}`));
+    localBox.appendChild(createTextEl('div', '', `Estado: ${STATUS_LABELS[c.clientPayload.status] || c.clientPayload.status || '(sin cambio)'}`));
+    if (c.clientPayload.parts) localBox.appendChild(createTextEl('div', '', `Repuestos: ${c.clientPayload.parts}`));
 
-      const row = document.createElement('div');
-      row.className = 'merge-row';
-      row.appendChild(createTextEl('div', 'merge-field-name', field.label));
+    diff.append(serverBox, localBox);
+    item.appendChild(diff);
 
-      const radioName = `merge-${idx}-${field.key}`;
+    const actions = document.createElement('div');
+    actions.className = 'actions-group';
 
-      const makeChoice = (source, metaLabel, value, checked) => {
-        const label = document.createElement('label');
-        label.className = 'merge-choice';
-        const input = document.createElement('input');
-        input.type = 'radio';
-        input.name = radioName;
-        input.value = source;
-        input.checked = checked;
-        const textWrap = document.createElement('div');
-        textWrap.appendChild(createTextEl('span', 'merge-choice-meta', metaLabel));
-        textWrap.appendChild(
-          createTextEl('span', '', value ? String(value) : '(vacío)')
-        );
-        label.append(input, textWrap);
-        return label;
-      };
-
-      row.appendChild(
-        makeChoice('server', `Servidor (${c.serverOrder.updatedBy})`, serverVal, false)
-      );
-      row.appendChild(
-        makeChoice('local', `Tu versión (${c.deviceId})`, localVal, true)
-      );
-      mergeGrid.appendChild(row);
-    });
-
-    item.appendChild(mergeGrid);
-
-    allServerBtn.addEventListener('click', () => {
-      item.querySelectorAll('input[value="server"]').forEach((r) => { r.checked = true; });
-    });
-    allLocalBtn.addEventListener('click', () => {
-      item.querySelectorAll('input[value="local"]').forEach((r) => { r.checked = true; });
-    });
-
-    const footer = document.createElement('div');
-    footer.className = 'actions-group';
-    const applyBtn = createTextEl('button', 'btn btn-primary', `Aplicar resolución (Forzar v${c.serverVersion + 1})`);
-    applyBtn.type = 'button';
-    applyBtn.addEventListener('click', async () => {
-      const mergedPayload = {};
-      mergeFields.forEach((field) => {
-        const selected = item.querySelector(`input[name="merge-${idx}-${field.key}"]:checked`);
-        const useServer = selected && selected.value === 'server';
-        const serverVal = c.serverOrder[field.key] ?? '';
-        const localVal = c.clientPayload[field.key] ?? serverVal;
-        mergedPayload[field.key] = useServer ? serverVal : localVal;
-      });
-
+    const keepLocalBtn = createTextEl('button', 'btn btn-primary', `Conservar Local (Forzar v${c.serverVersion + 1})`);
+    keepLocalBtn.type = 'button';
+    keepLocalBtn.addEventListener('click', async () => {
       await idbPut('outbox', {
         opId: crypto.randomUUID(),
         type: 'update',
         orderId: c.orderId,
         baseVersion: c.serverVersion,
         clientTimestamp: new Date().toISOString(),
-        payload: mergedPayload,
+        payload: c.clientPayload,
       });
       await idbDelete('outbox', c.opId);
-      log(`Conflicto ${c.orderId} resuelto mediante merge campo por campo.`);
-      showToast(`Conflicto ${c.orderId} resuelto`);
+      log(`Conflicto ${c.orderId} resuelto a favor de versión local.`);
+      showToast(`Conflicto ${c.orderId}: versión local aplicada`);
       renderConflicts(activeConflicts.filter((x) => x.opId !== c.opId));
       await syncNow();
     });
 
-    footer.appendChild(applyBtn);
-    item.appendChild(footer);
+    const keepServerBtn = createTextEl('button', 'btn btn-secondary', 'Aceptar Servidor');
+    keepServerBtn.type = 'button';
+    keepServerBtn.addEventListener('click', async () => {
+      await idbPut('orders', c.serverOrder);
+      await idbDelete('outbox', c.opId);
+      log(`Conflicto ${c.orderId} resuelto aceptando versión del servidor.`);
+      showToast(`Conflicto ${c.orderId}: versión del servidor aceptada`);
+      renderConflicts(activeConflicts.filter((x) => x.opId !== c.opId));
+      await render();
+    });
+
+    actions.append(keepLocalBtn, keepServerBtn);
+    item.appendChild(actions);
     conflictsList.appendChild(item);
   });
 }
