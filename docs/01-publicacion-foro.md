@@ -27,4 +27,4 @@ Se mantiene la arquitectura PWA Local-First con cola outbox e idempotencia por o
 [Enlace al video de 5-8 minutos]
 
 6. Recursos y evidencias:
-[Enlace al repositorio / carpeta compartida con código, diagramas y evidencias]
+https://github.com/angelcontres/ingenieria-foro
